@@ -1,0 +1,223 @@
+﻿@inject Microsoft.AspNetCore.Identity.UserManager<StudentProjectPapers.Models.ApplicationUser> UserManager
+@model IEnumerable<StudentProjectPapers.Models.StudentProject>
+
+@{
+    ViewData["Title"] = "Home";
+    Layout = User.Identity.IsAuthenticated ? "_UserLayout" : "_Layout";
+}
+
+@if (User.Identity.IsAuthenticated)
+{
+    var welcomeUser = await UserManager.GetUserAsync(User);
+
+    <style>
+        .welcome-banner {
+            background: #04031c;
+            border-radius: 14px;
+            padding: 2rem 2.5rem;
+            color: #fff;
+            margin-bottom: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(58,45,196,0.2);
+        }
+
+            .welcome-banner h2 {
+                font-family: "Poppins", sans-serif;
+                font-weight: 700;
+                font-size: 1.5rem;
+                margin-bottom: 0.4rem;
+            }
+
+            .welcome-banner p {
+                opacity: 0.9;
+                margin: 0;
+                font-size: 0.95rem;
+            }
+
+            .welcome-banner .banner-icon {
+                font-size: 4rem;
+                opacity: 0.15;
+            }
+
+        .section-heading {
+            font-family: "Poppins", sans-serif;
+            font-weight: 600;
+            color: #1F2333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+            .section-heading i {
+                color: #ffc107;
+        
+            }
+
+        .project-title {
+            color: #3A2DC4;
+            font-weight: 600;
+        }
+
+        .card-footer {
+            border-top: none;
+            padding-bottom: 1rem;
+        }
+
+        .btn-download {
+            background: #198754;
+            border-color: #198754;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .btn-download:hover {
+            background: #157347;
+            border-color: #146c43;
+            color: #fff;
+            }
+
+       
+
+    </style>
+
+    <div class="welcome-banner">
+        <div>
+            <h2>Welcome back, @welcomeUser?.FullName! </h2>
+            <p>Proud to have you as part of our alumni family.</p>
+        </div>
+        <i class="fas fa-book-open banner-icon"></i>
+    </div>
+
+    <h3 class="section-heading">
+        <i class="fas fa-file-alt"></i> Recent Projects
+    </h3>
+
+    <div class="row">
+        @if (Model.Any())
+        {
+            @foreach (var project in Model.Take(6))
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title project-title">@project.ProjectTitle</h5>
+                            <hr />
+                            <p class="card-text">
+                                <strong>Student:</strong> @project.StudentName<br />
+                                <strong>LCID:</strong> @project.LCID<br />
+                                <strong>Year:</strong> @(project.Year == 0 ? "N/A" : project.Year.ToString())<br />
+                                <strong>Submitted:</strong> @project.SubmittedDate.ToString("MMMM dd, yyyy")
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="@Url.Action("DownloadProject", "Home", new { id = project.Id })"
+                               class="btn btn-download  btn-sm w-100">
+                                <i class="fas fa-download"></i> Download PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info">No projects available yet. Check back later!</div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- Hero Section for Unauthenticated Users — UNCHANGED -->
+    <div class="hero-section py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 col-md-10">
+                    <div class="card border-0 shadow-lg overflow-hidden">
+                        <div class="card-body p-5 text-center">
+                            <div class="lock-icon-wrapper mb-4">
+                                <div class="lock-circle">
+                                    <i class="fas fa-lock fa-3x text-white"></i>
+                                </div>
+                            </div>
+
+                            <h1 class="display-4 fw-bold text-primary mb-3">Projects & Research Papers</h1>
+                            <p class="lead text-muted mb-4">Our gateway for collection of student project papers, thesis, and research articles.</p>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <div class="benefit-card">
+                                        <i class="fas fa-file-pdf fa-2x text-primary mb-2"></i>
+                                        <h6 class="fw-bold">1000+ Papers</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="benefit-card">
+                                        <i class="fas fa-download fa-2x text-success mb-2"></i>
+                                        <h6 class="fw-bold">Instant Download</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="benefit-card">
+                                        <i class="fas fa-user-graduate fa-2x text-warning mb-2"></i>
+                                        <h6 class="fw-bold">Student Approved</h6>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info border-0 bg-light text-dark" role="alert">
+                                <i class="fas fa-info-circle me-2 text-primary"></i>
+                                This is a <strong>private repository</strong> – only registered users can View and download.
+                                <a href="#" class="text-primary fw-bold" data-bs-toggle="modal" data-bs-target="#learnMoreModal"></a>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="d-grid gap-3 d-sm-flex justify-content-center">
+                                <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-lg px-5 py-3 shadow-sm">
+                                    <i class="fas fa-user-plus me-2"></i> Register Now
+                                </a>
+                                <a href="@Url.Action("Login", "Account")" class="btn btn-outline-success btn-lg px-5 py-3 shadow-sm">
+                                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                                </a>
+                            </div>
+
+                            <p class="mt-4 text-muted small">
+                                Already have an account?
+                                <a href="@Url.Action("Login", "Account")" class="text-decoration-none fw-bold">Sign in here</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="learnMoreModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">About Our Library</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Our repository contains final-year project papers, research articles, and thesis documents submitted by students across various departments.</p>
+                    <ul>
+                        <li>Curated by faculty members</li>
+                        <li>Updated regularly with new submissions</li>
+                        <li>Search and filter by department, year, or topic</li>
+                    </ul>
+                    <p>Registration is free and gives you full access to all resources.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-primary">Register Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
